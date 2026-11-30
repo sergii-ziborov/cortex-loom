@@ -1886,6 +1886,7 @@ dependencies = [
 name = "weavatrix-rust-refactor"
 version = "0.1.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4b007143ecd02a847fadb2355967132ad630a095f3456ae3613a1e9b0ef55933"
 dependencies = [
  "blazingly-json",
  "proc-macro2",

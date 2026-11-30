@@ -351,7 +351,7 @@ mod tests {
         );
         assert!(!certificate.sufficient);
         assert_eq!(certificate.missing, [FACET_CALLERS]);
-        assert!(certificate.claims.is_empty());
+        assert_eq!(certificate.claims, [] as [cortex_context::FacetClaim; 0]);
     }
 
     #[test]

@@ -482,7 +482,10 @@ mod tests {
     #[test]
     fn native_arm_has_no_regression_and_uses_no_more_context() {
         let report = run(None).unwrap();
-        assert!(report.gate.regressions_vs_current.is_empty());
+        assert_eq!(
+            report.gate.regressions_vs_current,
+            [] as [std::string::String; 0]
+        );
         assert!(report.gate.native_tokens <= report.gate.current_tokens);
         assert_eq!(report.gate.native_passed, 28);
     }

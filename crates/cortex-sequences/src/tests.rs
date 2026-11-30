@@ -146,7 +146,7 @@ fn active_step_packet_rejects_a_too_small_delivery_budget() {
 #[test]
 fn lint_reports_each_safety_and_structure_invariant() {
     let baseline = instantiate_template("bounded-implementation", "lint", "Lint").unwrap();
-    assert!(lint_sequence(&baseline).is_empty());
+    assert_eq!(lint_sequence(&baseline), []);
 
     let mut unreachable = baseline.clone();
     unreachable.edges.retain(|edge| edge.to != "step-5");

@@ -200,7 +200,7 @@ fn quality_gate_falls_back_for_every_unverified_case() {
     for content in cases {
         let assessment = assess_local_draft(content, &evidence, &routing);
         assert_eq!(assessment.target, ExecutionTarget::Upstream, "{content}");
-        assert!(!assessment.failures.is_empty());
+        assert_ne!(assessment.failures, [] as [types::QualityFailure; 0]);
     }
 
     let rejected = route(&RoutingRequest::new("Deploy the evidence summary"));

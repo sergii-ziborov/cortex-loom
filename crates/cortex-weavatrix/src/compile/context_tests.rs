@@ -289,7 +289,7 @@ fn source_windows_are_omitted_instead_of_blocking_compile() {
     };
     let compiled = compile_evidence_bundle(bundle, "task", 80, None).unwrap();
     assert_eq!(compiled.context.included_ids, ["TASK"]);
-    assert!(!compiled.context.omitted_ids.is_empty());
+    assert_ne!(compiled.context.omitted_ids, [] as [std::string::String; 0]);
 }
 
 #[test]

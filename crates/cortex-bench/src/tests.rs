@@ -35,7 +35,7 @@ fn anchors_match_case_insensitively_on_any_alternative() {
 fn an_arm_that_delivers_nothing_reports_no_cost_per_fact() {
     // Otherwise an empty context would look like the cheapest strategy.
     let arm = measure(ArmKind::CortexLoom, "unrelated text", 0, ANCHORS);
-    assert!(arm.satisfied_anchors.is_empty());
+    assert_eq!(arm.satisfied_anchors, [] as [std::string::String; 0]);
     assert_eq!(arm.tokens_per_fact(), None);
     assert!((arm.recall() - 0.0).abs() < f64::EPSILON);
 }

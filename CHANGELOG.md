@@ -8,6 +8,20 @@
   `weavatrix-rust = 2.17.17`, so it shares one build and one graph type with
   the engine Cortex already uses. `weavatrix-rust` 2.17.17,
   `weavatrix-refactor-plan` 0.1.1, and `weavatrix-edit` 0.1.7 are unchanged.
+- `weavatrix-rust-refactor` 0.1.13 reached crates.io on 2026-11-30, and
+  Cargo.lock now records its checksum.
+- `weavatrix-rust` 2.17.18 (2026-11-30) is not taken yet. Both
+  `weavatrix-rust-refactor` 0.1.13 and `weavatrix-refactor` 1.0.17 pin
+  `weavatrix-rust = 2.17.17`, and Cargo cannot resolve two 2.17.x versions in
+  one build. The upgrade waits for a refactor release pinned to 2.17.18.
+  Before taking it, check that 2.17.18 refuses any tool argument its input
+  schema does not declare.
+
+### Maintenance
+
+- Test assertions follow the `clippy::assert_is_empty` lint from Rust 1.99
+  (`assert_eq!(x, [])` instead of `assert!(x.is_empty())`), so
+  `cargo clippy -- -D warnings` passes on the current stable toolchain.
 
 ### Adopted
 

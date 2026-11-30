@@ -141,7 +141,7 @@ mod tests {
         assert!(families.len() >= 3, "too few families: {}", families.len());
         for fold in &families {
             assert!(fold_is_disjoint(fold), "{fold:?}");
-            assert!(!fold.eval_ids.is_empty());
+            assert_ne!(fold.eval_ids, [] as [std::string::String; 0]);
         }
     }
 

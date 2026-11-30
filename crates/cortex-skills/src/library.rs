@@ -315,7 +315,7 @@ mod tests {
             import.skills[2].renamed_from.as_deref(),
             Some("code-review-skill")
         );
-        assert!(import.skipped.is_empty());
+        assert_eq!(import.skipped, []);
     }
 
     #[test]

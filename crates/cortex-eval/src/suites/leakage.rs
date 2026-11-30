@@ -246,7 +246,7 @@ mod tests {
             "crates/cortex-eval/fixtures/x.json",
         );
         let report = detect(&[&train], &[&eval]);
-        assert!(!report.exact_hashes.is_empty());
+        assert_ne!(report.exact_hashes, [] as [std::string::String; 0]);
     }
 
     #[test]

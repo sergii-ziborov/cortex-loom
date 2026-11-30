@@ -389,12 +389,7 @@ mod tests {
             .list(Some(ShadowOperation::ContextCompression), None, 10)
             .unwrap();
         assert_eq!(compressions.len(), 1);
-        assert!(
-            store
-                .list(None, Some("other-model"), 10)
-                .unwrap()
-                .is_empty()
-        );
+        assert_eq!(store.list(None, Some("other-model"), 10).unwrap(), []);
     }
 
     #[test]

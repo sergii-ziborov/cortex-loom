@@ -17,7 +17,13 @@ unicode-normalization = "0.1.24"
 weavatrix-edit.workspace = true
 weavatrix-refactor-plan.workspace = true
 weavatrix-rust.workspace = true
-weavatrix-rust-refactor.workspace = true
+weavatrix-rust-refactor = { workspace = true, optional = true }
+
+[features]
+# The native planner pins an exact weavatrix-rust release. A dependent that
+# patches weavatrix-rust to a newer engine builds with default-features = false.
+default = ["native-refactor"]
+native-refactor = ["dep:weavatrix-rust-refactor"]
 
 [lints]
 workspace = true

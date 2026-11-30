@@ -50,8 +50,7 @@ impl WeavatrixAdapter {
                     json!({
                         "label": label,
                         "max_related": 30,
-                        "max_references": 30,
-                        "max_source_files": 12
+                        "max_references": 30
                     }),
                 )
             })

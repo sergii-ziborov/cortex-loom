@@ -357,10 +357,11 @@ fn locate_definition(
     symbol: &str,
     warnings: &mut Vec<String>,
 ) -> Option<crate::source_followup::SearchHit> {
+    // Only the declared node is needed. 2.17.18 refuses undeclared arguments
+    // and a max_references below 1.
     let inspect = json!({
         "label": symbol,
-        "max_related": 4,
-        "max_references": 0,
+        "max_references": 1,
     });
     if let Ok(value) = native_call(engine, root, "inspect_symbol", inspect)
         && let Some(hit) = hit_from_inspect(&value, symbol)

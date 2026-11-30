@@ -20,7 +20,6 @@ use weavatrix_refactor_plan::{
     Completeness, DeleteFile, RefactorOperation, RefactorPlan, RenameFile,
 };
 use weavatrix_rust::RepositoryState;
-use weavatrix_rust_refactor::operations::RefactorSession;
 
 use crate::{WeavatrixError, preview_refactor_plan};
 
@@ -99,14 +98,55 @@ pub fn planning_arguments(operation: &str, arguments: &Value) -> Result<Value, W
 ///
 /// Returns [`WeavatrixError::InvalidArguments`] when the planner does not
 /// declare `operation`. A planner refusal is a status in the answer.
+#[cfg(feature = "native-refactor")]
 pub fn native_plan(
     state: &RepositoryState,
     operation: &str,
     arguments: &Value,
 ) -> Result<Value, WeavatrixError> {
-    RefactorSession::read_only()
+    weavatrix_rust_refactor::operations::RefactorSession::read_only()
         .call(state, operation, arguments)
         .map_err(WeavatrixError::InvalidArguments)
+}
+
+/// Without the `native-refactor` feature there is no planner to ask.
+///
+/// # Errors
+///
+/// Always returns [`WeavatrixError::Engine`] naming the missing feature.
+#[cfg(not(feature = "native-refactor"))]
+pub fn native_plan(
+    _state: &RepositoryState,
+    _operation: &str,
+    _arguments: &Value,
+) -> Result<Value, WeavatrixError> {
+    Err(not_built())
+}
+
+/// Whether this build carries the native planner (`native-refactor`).
+pub const NATIVE_PLANNER_BUILT: bool = cfg!(feature = "native-refactor");
+
+#[cfg(not(feature = "native-refactor"))]
+fn not_built() -> WeavatrixError {
+    WeavatrixError::Engine(
+        "native refactor planning is not built: cortex-weavatrix was compiled without the \
+         native-refactor feature"
+            .to_owned(),
+    )
+}
+
+#[cfg(feature = "native-refactor")]
+fn planner_identity() -> Value {
+    json!({
+        "crate": "weavatrix-rust-refactor",
+        "version": weavatrix_rust_refactor::VERSION,
+        "contract": weavatrix_rust_refactor::CONTRACT_VERSION,
+    })
+}
+
+#[cfg(not(feature = "native-refactor"))]
+fn planner_identity() -> Value {
+    json!({"crate": "weavatrix-rust-refactor", "built": false})
 }
 
 /// Turn a planner answer into Cortex's preview reply.
@@ -137,11 +177,7 @@ pub fn native_plan_response(
     let completeness = if unproven { Some("PARTIAL") } else { claimed };
     let mut response = json!({
         "mode": "preview",
-        "planner": {
-            "crate": "weavatrix-rust-refactor",
-            "version": weavatrix_rust_refactor::VERSION,
-            "contract": weavatrix_rust_refactor::CONTRACT_VERSION,
-        },
+        "planner": planner_identity(),
         "operation": operation,
         "status": status.as_str(),
         "native": sanitized(answer),
@@ -186,13 +222,7 @@ pub fn refactor_plan_from_envelope(
     envelope: &Value,
     completeness: Option<&str>,
 ) -> Result<RefactorPlan, WeavatrixError> {
-    let edit_plan =
-        weavatrix_rust_refactor::envelope::read_envelope(envelope).map_err(|error| {
-            WeavatrixError::InvalidArguments(format!(
-                "native plan is not a valid edit plan ({}): {}",
-                error.code, error.reason
-            ))
-        })?;
+    let edit_plan = read_envelope(envelope)?;
     let mut edits = BTreeMap::new();
     let mut order = Vec::with_capacity(edit_plan.files.len());
     for file in edit_plan.files {
@@ -227,6 +257,21 @@ pub fn refactor_plan_from_envelope(
     Ok(plan)
 }
 
+#[cfg(feature = "native-refactor")]
+fn read_envelope(envelope: &Value) -> Result<weavatrix_refactor_plan::EditPlan, WeavatrixError> {
+    weavatrix_rust_refactor::envelope::read_envelope(envelope).map_err(|error| {
+        WeavatrixError::InvalidArguments(format!(
+            "native plan is not a valid edit plan ({}): {}",
+            error.code, error.reason
+        ))
+    })
+}
+
+#[cfg(not(feature = "native-refactor"))]
+fn read_envelope(_envelope: &Value) -> Result<weavatrix_refactor_plan::EditPlan, WeavatrixError> {
+    Err(not_built())
+}
+
 fn entries<'a>(extensions: &'a BTreeMap<String, Value>, key: &str) -> &'a [Value] {
     extensions
         .get(key)
@@ -253,6 +298,6 @@ fn sanitized(answer: &Value) -> Value {
     Value::Object(kept)
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "native-refactor"))]
 #[path = "refactor_native_tests.rs"]
 mod tests;

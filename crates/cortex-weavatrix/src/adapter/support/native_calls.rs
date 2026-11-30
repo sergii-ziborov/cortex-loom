@@ -12,6 +12,11 @@
 //!   that knows `*`, `**`, and `?` but not `{a,b}`. A brace glob matched no
 //!   file and returned zero hits. Each alternative is asked separately and the
 //!   answers are merged in path order, then fitted to the same budget.
+//! - From 2.17.18 a `token_budget` also pays for the receipt and the attached
+//!   `repository_context` block, which 2.17.17 added after the trim. A small
+//!   source window lost its last lines (a 216-token `read_source` kept 5 of
+//!   60 lines instead of 11). Cortex budgets mean source, so the engine's
+//!   reserve is added to the requested budget on those engines.
 
 use std::collections::BTreeSet;
 
@@ -23,6 +28,11 @@ use weavatrix_rust::{Weavatrix, operations};
 
 const MAX_ALTERNATIVES: usize = 32;
 const BYTES_PER_TOKEN: usize = 4;
+/// `repository_context` block an engine attaches after the trim: about 80
+/// bytes measured on 2.17.18 (compact `root` and `head`), with headroom.
+const ENVELOPE_ALLOWANCE_BYTES: usize = 96;
+/// The engine's own post-trim bookkeeping slack (2.17.18 `token_budget.rs`).
+const BOOKKEEPING_SLACK_BYTES: usize = 32;
 const TOTALS: [&str; 3] = ["matching_lines", "occurrences", "files_with_matches"];
 
 pub(crate) fn call(engine: &mut Weavatrix, name: &str, arguments: Value) -> Result<Value, String> {
@@ -30,14 +40,56 @@ pub(crate) fn call(engine: &mut Weavatrix, name: &str, arguments: Value) -> Resu
         "memory_context" => memory_context(&arguments),
         "search_code" => search_code(engine, arguments),
         "find_references" => {
-            let report = operations::call(engine, name, arguments)?;
+            let report = engine_call(engine, name, arguments)?;
             match ambiguous_label(&report) {
                 Some(error) => Err(error),
                 None => Ok(report),
             }
         }
-        _ => operations::call(engine, name, arguments),
+        _ => engine_call(engine, name, arguments),
     }
+}
+
+/// One engine operation with Cortex's source budget restored on engines
+/// that reserve part of `token_budget` for their own envelope.
+fn engine_call(engine: &mut Weavatrix, name: &str, mut arguments: Value) -> Result<Value, String> {
+    if engine_reserves_budget(weavatrix_rust::VERSION) {
+        add_engine_reserve(&mut arguments);
+    }
+    operations::call(engine, name, arguments)
+}
+
+/// Whether `version` (a `weavatrix-rust` release) trims a budgeted answer to
+/// leave room for its receipt and `repository_context` (2.17.18 and later).
+fn engine_reserves_budget(version: &str) -> bool {
+    let mut parts = version
+        .split(['.', '-', '+'])
+        .map(|part| part.parse::<u64>().unwrap_or(0));
+    let release = (
+        parts.next().unwrap_or(0),
+        parts.next().unwrap_or(0),
+        parts.next().unwrap_or(0),
+    );
+    release >= (2, 17, 18)
+}
+
+/// Raise `token_budget` by what the engine keeps for itself.
+fn add_engine_reserve(arguments: &mut Value) {
+    let Some(budget) = arguments.get("token_budget").and_then(Value::as_u64) else {
+        return;
+    };
+    let widest = json!({"token_budget": {
+        "requested": budget,
+        "estimated_tokens": u32::MAX,
+        "estimator": "serialized bytes / 4",
+        "dropped_items": u32::MAX,
+        "fit": false,
+        "applied": true
+    }});
+    let receipt = serde_json::to_vec(&widest).map_or(0, |bytes| bytes.len());
+    let reserve = (receipt + ENVELOPE_ALLOWANCE_BYTES + BOOKKEEPING_SLACK_BYTES)
+        .div_ceil(BYTES_PER_TOKEN) as u64;
+    arguments["token_budget"] = json!(budget.saturating_add(reserve));
 }
 
 fn ambiguous_label(report: &Value) -> Option<String> {
@@ -91,13 +143,13 @@ fn search_code(engine: &mut Weavatrix, arguments: Value) -> Result<Value, String
         .and_then(expand_braces)
         .filter(|globs| globs.len() > 1);
     let Some(alternatives) = alternatives else {
-        return operations::call(engine, "search_code", arguments);
+        return engine_call(engine, "search_code", arguments);
     };
     let mut parts = Vec::with_capacity(alternatives.len());
     for glob in alternatives {
         let mut asked = arguments.clone();
         asked["glob"] = json!(glob);
-        parts.push(operations::call(engine, "search_code", asked)?);
+        parts.push(engine_call(engine, "search_code", asked)?);
     }
     Ok(merge_search(&parts, &arguments))
 }

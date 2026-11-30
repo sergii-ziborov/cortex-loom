@@ -175,3 +175,24 @@ fn an_ambiguous_reference_label_stays_an_error_naming_candidates() {
         "{error}"
     );
 }
+
+#[test]
+fn only_engines_that_reserve_get_a_larger_budget() {
+    assert!(!engine_reserves_budget("2.17.17"));
+    assert!(!engine_reserves_budget("2.16.9"));
+    assert!(engine_reserves_budget("2.17.18"));
+    assert!(engine_reserves_budget("2.18.0"));
+    assert!(engine_reserves_budget("3.0.0-alpha.1"));
+}
+
+#[test]
+fn the_reserve_covers_receipt_envelope_and_slack() {
+    let mut arguments = json!({"path": "a.rs", "token_budget": 216});
+    add_engine_reserve(&mut arguments);
+    let raised = arguments["token_budget"].as_u64().unwrap();
+    // receipt (~150 bytes) + envelope allowance (96) + slack (32), over 4.
+    assert!((280..=300).contains(&raised), "{raised}");
+    let mut unbudgeted = json!({"path": "a.rs"});
+    add_engine_reserve(&mut unbudgeted);
+    assert_eq!(unbudgeted, json!({"path": "a.rs"}));
+}

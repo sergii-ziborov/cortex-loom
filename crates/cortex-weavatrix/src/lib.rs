@@ -32,7 +32,7 @@ pub use plan::asks_for_coverage;
 pub use plan_intent::{
     TaskIntent, asks_for_dead_production, asks_for_duplicate_share, asks_for_prior_attempts, detect,
 };
-pub use refactor_native::NATIVE_PLAN_OPERATIONS;
+pub use refactor_native::{NATIVE_PLAN_OPERATIONS, NATIVE_PLANNER_BUILT};
 pub use refactor_preview::{PreviewChange, RefactorPreview, preview_refactor_plan};
 pub use run_memory::{PriorRunEvent, PriorRunMemory};
 pub use snapshot::repository_snapshot;
@@ -44,9 +44,18 @@ mod contract_tests {
     fn first_party_plan_contract_is_available() {
         let limits = weavatrix_refactor_plan::RefactorPlanLimits::default();
         assert!(limits.max_operations > 0);
-        assert_eq!(weavatrix_rust::VERSION, "2.17.17");
+        // 2.17.17 is the floor; a dependent may patch in a later 2.17 engine.
+        let patch = weavatrix_rust::VERSION
+            .strip_prefix("2.17.")
+            .and_then(|patch| patch.parse::<u32>().ok());
+        assert!(
+            patch.is_some_and(|patch| patch >= 17),
+            "weavatrix-rust {} is outside 2.17.17..2.18",
+            weavatrix_rust::VERSION
+        );
     }
 
+    #[cfg(feature = "native-refactor")]
     #[test]
     fn native_plan_operations_are_declared_and_exclude_apply() {
         use weavatrix_rust_refactor::operations::Operation;

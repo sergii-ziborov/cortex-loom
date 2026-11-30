@@ -131,7 +131,6 @@ pub(super) fn symbol_op(symbol: &str, structural: u32, policy: PlanPolicy) -> Pl
             "label": symbol,
             "max_related": 30,
             "max_references": 30,
-            "max_source_files": 12,
             "token_budget": structural,
         }),
         expected_tokens: policy.symbol_tokens,

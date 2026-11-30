@@ -10,12 +10,39 @@
   `weavatrix-refactor-plan` 0.1.1, and `weavatrix-edit` 0.1.7 are unchanged.
 - `weavatrix-rust-refactor` 0.1.13 reached crates.io on 2026-11-30, and
   Cargo.lock now records its checksum.
-- `weavatrix-rust` 2.17.18 (2026-11-30) is not taken yet. Both
-  `weavatrix-rust-refactor` 0.1.13 and `weavatrix-refactor` 1.0.17 pin
+- `weavatrix-rust` 2.17.18 (2026-11-30) is not locked in this workspace yet.
+  Both `weavatrix-rust-refactor` 0.1.13 and `weavatrix-refactor` 1.0.17 pin
   `weavatrix-rust = 2.17.17`, and Cargo cannot resolve two 2.17.x versions in
-  one build. The upgrade waits for a refactor release pinned to 2.17.18.
-  Before taking it, check that 2.17.18 refuses any tool argument its input
-  schema does not declare.
+  one build. The workspace lock moves when a refactor release pinned to
+  2.17.18 is out.
+
+### Weavatrix 2.17.18 compatibility
+
+`cortex-weavatrix` now builds and passes its tests on `weavatrix-rust`
+2.17.18, both the published crate and GrantTap Engine's patched vendor.
+
+- New `native-refactor` feature, on by default, carries
+  `weavatrix-rust-refactor`. A dependent that patches `weavatrix-rust` to
+  2.17.18 takes `cortex-weavatrix` with `default-features = false`, so the
+  `=2.17.17` pin never enters its graph. Without the feature
+  `weavatrix_refactor_plan` answers that the planner is not built, and
+  `NATIVE_PLANNER_BUILT` says so. Preview of upstream-authored plans is
+  unchanged.
+- `context_bundle` is no longer sent `max_source_files`. 2.17.17 ignored it,
+  and 2.17.18 refuses every argument a tool does not declare. GrantTap
+  Engine's vendor patch that strips it can be dropped.
+- `inspect_symbol` is sent `max_references: 1` and no `max_related`. Both
+  2.17.17 and 2.17.18 refused the old pair, so definition lookup always fell
+  back to a regex search; it now gets the graph node first.
+- From 2.17.18 a `token_budget` also pays for the receipt and the attached
+  `repository_context` block, which 2.17.17 added after the trim. Small
+  source windows lost their last lines: a 216-token `read_source` kept 5 of
+  60 lines instead of 11, so the `ProfileRegistry` follow-up missed
+  `NotCalibrated` and `gate_passed`. On 2.17.18 and later Cortex adds the
+  engine's reserve (receipt, a 96-byte context allowance, and the engine's
+  32-byte slack) to every budget it sends; on 2.17.17 nothing changes.
+- The engine contract test accepts any 2.17 release from 2.17.17 on, instead
+  of exactly 2.17.17.
 
 ### Maintenance
 

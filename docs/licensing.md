@@ -1,20 +1,9 @@
 # Licensing
 
-Root `LICENSE-MIT` and `LICENSE-APACHE` apply **only** to the four published
-crates. They do not license the rest of this workspace.
+The current Cortex Loom source tree is available under the [MIT License](../LICENSE).
+Previously published crates and other existing distributions retain their license
+notices. Training corpora carry the grants embedded in their metadata.
+Third-party dependencies and bundled third-party materials retain their licenses.
 
-| Path | License |
-|---|---|
-| `crates/cortex-domain` | MIT OR Apache-2.0 |
-| `crates/cortex-context` | MIT OR Apache-2.0 |
-| `crates/cortex-router` | MIT OR Apache-2.0 |
-| `crates/cortex-skills` | MIT OR Apache-2.0 |
-| Everything else (`apps/`, `ui/`, remaining crates, `docs/` except this file) | Unlicensed. All rights reserved. |
-
-A crate is published (`publish = true`) only when it carries both license
-texts and `license = "MIT OR Apache-2.0"` in its manifest. CI fails if a
-published crate is missing those files, or if an unpublished crate claims
-that license.
-
-Studio, MCP, eval, and Weavatrix adapter stay private until a separate
-source-available or commercial grant is written.
+The CLI, MCP server and Studio can be built from source. The crates.io
+publication list remains independent of repository licensing.

@@ -1,49 +1,22 @@
 #!/usr/bin/env python3
-"""Fail if published crates lose their dual license, or unpublished ones claim it."""
+"""Verify the workspace license and crate publication metadata."""
 
 from pathlib import Path
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLISHED = {
-    "crates/cortex-domain",
-    "crates/cortex-context",
-    "crates/cortex-router",
-    "crates/cortex-skills",
-}
+PUBLISHED = {"cortex-domain", "cortex-context", "cortex-router", "cortex-skills"}
 
-
-def manifest_license(path: Path) -> str | None:
-    text = path.read_text(encoding="utf-8")
-    for line in text.splitlines():
-        if line.startswith("license"):
-            return line.split("=", 1)[1].strip().strip('"')
-    return None
-
-
-def main() -> int:
-    errors: list[str] = []
-    for cargo in ROOT.glob("**/Cargo.toml"):
-        rel = cargo.parent.relative_to(ROOT).as_posix()
-        if rel == "." or "target" in cargo.parts:
-            continue
-        license_field = manifest_license(cargo)
-        published = rel in PUBLISHED
-        if published:
-            if license_field != "MIT OR Apache-2.0":
-                errors.append(f"{rel}: published crate must be MIT OR Apache-2.0")
-            for name in ("LICENSE-MIT", "LICENSE-APACHE"):
-                if not (cargo.parent / name).is_file():
-                    errors.append(f"{rel}: missing {name}")
-        elif license_field == "MIT OR Apache-2.0":
-            errors.append(f"{rel}: unpublished crate claims MIT OR Apache-2.0")
-    if errors:
-        print("license policy failed:")
-        for error in errors:
-            print(f"  {error}")
-        return 1
-    print("license policy ok")
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+root_license = (ROOT / "LICENSE").read_text(encoding="utf-8")
+assert root_license.startswith("MIT License\n")
+for folder in ("apps", "crates"):
+    for manifest in sorted((ROOT / folder).glob("*/Cargo.toml")):
+        package = tomllib.loads(manifest.read_text(encoding="utf-8"))["package"]
+        name = package["name"]
+        assert package["license"] == "MIT", name
+        if name in PUBLISHED:
+            assert package.get("publish") is True, name
+            assert (manifest.parent / "LICENSE").read_text(encoding="utf-8") == root_license, name
+        else:
+            assert package.get("publish") is False, name
+print("license policy ok")

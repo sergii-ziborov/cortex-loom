@@ -100,6 +100,6 @@ The protocol-independent crates do not depend on MCP, HTTP, or the UI. `cortex-m
 
 ## Public extraction candidates
 
-`cortex-domain`, `cortex-context`, `cortex-router`, and `cortex-skills` each carry package metadata, their own README, both license texts, and `publish = true`. They are dual-licensed **MIT OR Apache-2.0**; the rest of the workspace is unlicensed (`publish = false`).
+`cortex-domain`, `cortex-context`, `cortex-router`, and `cortex-skills` each carry package metadata, their own README and MIT license file, and set `publish = true`. The remaining MIT-licensed workspace crates set `publish = false`.
 
 The application, model policy, run history, user workflows, shadow and usage telemetry, and the UI remain private unless separately approved.

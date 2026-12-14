@@ -47,5 +47,4 @@ when uncertain — and layer richer signals above it if you need them.
 
 ## License
 
-Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or
-[MIT license](LICENSE-MIT) at your option.
+Licensed under the [MIT License](LICENSE).

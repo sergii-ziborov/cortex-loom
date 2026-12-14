@@ -90,9 +90,7 @@ partly inherited anyway.
 ### 5. Slint
 
 Good native rendering and tooling. **Check licensing before any prototype**:
-the terms are royalty-free-with-conditions, GPL, or paid depending on use, and
-this repository is private with four crates prepared for MIT OR Apache-2.0
-release. That is a decision to make before writing code, not after.
+the terms are royalty-free-with-conditions, GPL, or paid depending on use, and compatibility with the repository’s MIT license would need review.
 
 ## Recommendation
 

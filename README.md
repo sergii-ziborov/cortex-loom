@@ -283,11 +283,8 @@ cargo run -p cortex-loom --release -- doctor --repo .
 cargo test --workspace
 ```
 
-Four crates are dual-licensed **MIT OR Apache-2.0** (`cortex-domain`,
-`cortex-context`, `cortex-router`, `cortex-skills`). Root `LICENSE-*`
-files apply **only** to those crates. Everything else is unlicensed —
-see [docs/licensing.md](docs/licensing.md). That is the current grant,
-not a claim that the whole product is MIT.
+The current source tree is licensed under the [MIT License](LICENSE).
+See [licensing details](docs/licensing.md) for earlier releases and corpora.
 
 ## Docs
 

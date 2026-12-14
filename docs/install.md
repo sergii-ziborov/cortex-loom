@@ -28,7 +28,7 @@ Optional local models stay off unless a profile opts in. See
 
 ## Libraries (crates.io)
 
-Four crates are dual-licensed MIT OR Apache-2.0:
+Four crates are published to crates.io:
 
 ```powershell
 cargo add cortex-context cortex-domain cortex-router cortex-skills

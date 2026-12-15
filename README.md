@@ -1,5 +1,7 @@
 # Cortex Loom
 
+<img src="https://weavatrix.com/assets/weavatrix-mark.png" alt="Weavatrix" width="64" height="64">
+
 **Task-aware repository evidence for coding agents. Bounded context. Visible gaps.**
 
 Cortex Loom prepares a compact evidence packet for the task your coding

@@ -159,17 +159,64 @@ pub fn is_coding_change(task: &str) -> bool {
 /// editable context, even when "run tests" makes test selection incidental.
 #[must_use]
 pub fn asks_for_test_source(task: &str) -> bool {
+    if !is_coding_change(task) {
+        return false;
+    }
+    // A negation holds to the end of its clause (`no new tests`, `skip the tests`, `don't add
+    // tests`), and a contrast (`but`, `and add`) starts a new instruction.
     let mut excluded = false;
-    is_coding_change(task)
-        && crate::fold::fold_text(task)
-            .split(|ch: char| !ch.is_alphanumeric())
-            .filter(|word| !word.is_empty())
-            .any(|word| {
-                let requested = !excluded && matches!(word, "test" | "tests" | "regression");
-                excluded = matches!(word, "no" | "without" | "skip" | "exclude" | "omit")
-                    || (excluded && matches!(word, "regression" | "unit" | "integration"));
-                requested
-            })
+    let mut after_and = false;
+    for token in clause_words(&crate::fold::fold_text(task)) {
+        let Some(word) = token else {
+            excluded = false;
+            after_and = false;
+            continue;
+        };
+        match word.as_str() {
+            "no" | "without" | "skip" | "exclude" | "omit" | "not" | "never" | "dont" => {
+                excluded = true;
+            }
+            "but" | "however" | "except" | "instead" | "also" => excluded = false,
+            "add" | "write" | "include" | "create" if after_and => excluded = false,
+            "test" | "tests" | "regression" if !excluded => return true,
+            _ => {}
+        }
+        after_and = matches!(word.as_str(), "and" | "then");
+    }
+    false
+}
+
+/// The words of `text`, with `None` where a clause ends (`, ; : ! ?` and a full stop that is
+/// not inside a file name). An apostrophe joins its word: `don't` is `dont`.
+fn clause_words(text: &str) -> Vec<Option<String>> {
+    let chars = text.chars().collect::<Vec<_>>();
+    let mut tokens = Vec::new();
+    let mut word = String::new();
+    for (index, &character) in chars.iter().enumerate() {
+        if character.is_alphanumeric() {
+            word.push(character);
+            continue;
+        }
+        if matches!(character, '\'' | '\u{2019}') {
+            continue;
+        }
+        if !word.is_empty() {
+            tokens.push(Some(std::mem::take(&mut word)));
+        }
+        let inside_name = character == '.'
+            && index > 0
+            && chars[index - 1].is_alphanumeric()
+            && chars
+                .get(index + 1)
+                .is_some_and(|next| next.is_alphanumeric());
+        if matches!(character, ',' | ';' | ':' | '!' | '?' | '.') && !inside_name {
+            tokens.push(None);
+        }
+    }
+    if !word.is_empty() {
+        tokens.push(Some(word));
+    }
+    tokens
 }
 
 fn direct_test_question(lower: &str) -> bool {

@@ -11,6 +11,11 @@ fn negative_test_instructions_do_not_require_a_test_file() {
         "omit tests",
         "no regression tests",
         "without unit tests",
+        "no new tests",
+        "skip the tests",
+        "don't add tests",
+        "do not add any tests",
+        "no new unit or integration tests",
     ] {
         assert!(!super::asks_for_test_source(&format!(
             "Implement clip in src/rules.rs. Only function, {instruction}."
@@ -18,6 +23,12 @@ fn negative_test_instructions_do_not_require_a_test_file() {
     }
     assert!(super::asks_for_test_source(
         "Implement clip, no tests here but add tests to tests/clip.rs."
+    ));
+    assert!(super::asks_for_test_source(
+        "Implement clip, no new tests, but write tests in tests/clip.rs."
+    ));
+    assert!(super::asks_for_test_source(
+        "Implement clip; skip the old tests and add tests for the new branch."
     ));
     assert!(super::asks_for_test_source(
         "Add a regression test for clip"

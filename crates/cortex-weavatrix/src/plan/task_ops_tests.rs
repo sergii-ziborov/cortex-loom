@@ -97,6 +97,39 @@ fn a_named_revision_and_file_plans_git_read_blob() {
 }
 
 #[test]
+fn a_line_window_keeps_the_revision_blob_and_the_coverage_map() {
+    let task =
+        "Inspect crates/sweeploom-cli/src/api.rs lines 10-20 at HEAD~1 and check line coverage";
+    let extras = task_specific_ops(
+        task,
+        &crate::plan::extract_identifiers(task),
+        PlanPolicy::default(),
+    );
+    let reads = extras
+        .iter()
+        .filter(|operation| operation.tool == "read_source")
+        .collect::<Vec<_>>();
+    assert_eq!(
+        reads.len(),
+        1,
+        "the window replaces the default read: {extras:?}"
+    );
+    assert_eq!(reads[0].arguments["start_line"], 10);
+    assert_eq!(reads[0].arguments["after"], 10);
+    let blob = extras
+        .iter()
+        .find(|operation| operation.tool == "git_read_blob")
+        .expect("a window of a named revision still reads the blob");
+    assert_eq!(blob.arguments["revision"], "HEAD~1");
+    assert!(
+        extras
+            .iter()
+            .any(|operation| operation.tool == "coverage_map"),
+        "a coverage question keeps its map: {extras:?}"
+    );
+}
+
+#[test]
 fn a_coverage_ask_plans_ingest_only_coverage_map() {
     let extras = task_specific_ops(
         "What is the measured line coverage of crates/cortex-weavatrix?",

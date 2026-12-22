@@ -4,10 +4,14 @@
 
 ### Weavatrix 2.17.23
 
-- `weavatrix-rust` 2.17.18 -> 2.17.23 and `weavatrix-rust-refactor` 0.1.13 ->
+- `weavatrix-rust` 2.17.17 -> 2.17.23 (the 2.17.18 step existed only as an
+  uncommitted trial and is folded in) and `weavatrix-rust-refactor` 0.1.13 ->
   0.1.14 (pinned to `weavatrix-rust = "=2.17.23"`). Neither is on crates.io
   yet, so both are path dependencies on the sibling checkouts
-  `../weavatrix-rust` and `../weavatrix-rust-refactor`. `weavatrix-edit`
+  `../weavatrix-rust` and `../weavatrix-rust-refactor`. A single-repository
+  checkout (CI, publish) cannot load them: keep this branch local until the
+  engine 2.17.23, then the refactor crate 0.1.14, are published, then switch
+  to registry versions as below. `weavatrix-edit`
   0.1.7, `weavatrix-refactor-plan` 0.1.1, `weavatrix-graph` 0.6.3, and
   `weavatrix-parse` 0.3.5 are unchanged and match what the engine resolves.
   Cargo.lock records the path sources; run `cargo update -p weavatrix-rust
@@ -26,9 +30,12 @@
 
 - A task that names a bounded source range (`Inspect src/a.ts lines 10-20`)
   plans a read of exactly that window instead of the first 800 lines of the
-  file.
-- Negative test instructions (`no tests`, `without unit tests`, `skip
-  tests`) no longer make the task ask for test source.
+  file, and still plans the other evidence the task asks for (the blob of a
+  named revision, coverage, dead code, duplicates, other named files).
+- Negative test instructions no longer make the task ask for test source. A
+  negation (`no`, `without`, `skip`, `omit`, `exclude`, `not`, `don't`) holds to
+  the end of its clause (`no new tests`, `skip the tests`, `don't add any
+  tests`); a comma, `but`, `however`, or `and add` starts a new instruction.
 - Source suffixes known to the identifier detector now include `.html`, `.css`,
   `.mjs`, `.cjs`, `.vue`, `.svelte`, `.c`, `.cpp`, `.h`, `.ps1`, and `.sh`.
 - A SQL dialect name (`SQLite`, `PostgreSQL`, `MySQL`) in a task that names a

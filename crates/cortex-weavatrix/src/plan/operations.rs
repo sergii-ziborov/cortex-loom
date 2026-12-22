@@ -357,10 +357,16 @@ pub(super) fn task_specific_ops(
     policy: PlanPolicy,
 ) -> Vec<PlannedOperation> {
     let mut extras = Vec::new();
-    if let Some((path, start, after)) = super::source_window::requested(task) {
-        return vec![named_file_op(path, policy, start, after)];
+    // A named line range replaces the default read of that one file; every other extra (a
+    // revision's blob, coverage, dead code, duplicates, other named files) is still planned.
+    let window = super::source_window::requested(task);
+    if let Some((path, start, after)) = window {
+        extras.push(named_file_op(path, policy, start, after));
     }
     for path in crate::fold::named_source_files(identifiers) {
+        if window.is_some_and(|(windowed, _, _)| windowed == path) {
+            continue;
+        }
         extras.push(named_file_op(&path, policy, 1, 800));
     }
     if let Some(revision) = named_git_revision(task) {

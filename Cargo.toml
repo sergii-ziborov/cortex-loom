@@ -46,8 +46,11 @@ tower-http = { version = "0.7.1", features = ["fs", "trace"] }
 ureq = { version = "3.4.2", default-features = false }
 weavatrix-edit = "0.1.7"
 weavatrix-refactor-plan = "0.1.1"
-weavatrix-rust = "2.17.17"
-weavatrix-rust-refactor = "0.1.13"
+# Engine 2.17.23 and the refactor crate 0.1.14 (which pins `=2.17.23`) are not
+# on crates.io yet. Both come from the sibling checkouts so the workspace shares
+# one engine and one graph type; switch to registry versions once published.
+weavatrix-rust = { version = "=2.17.23", path = "../weavatrix-rust" }
+weavatrix-rust-refactor = { version = "0.1.14", path = "../weavatrix-rust-refactor" }
 
 [profile.release]
 lto = "thin"

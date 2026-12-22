@@ -20,8 +20,11 @@ use crate::{EvidenceKind, PlanHints, PriorRunMemory};
 mod coverage;
 mod creation;
 mod focus;
+mod identifier_tokens;
+use identifier_tokens::{is_explicit_identifier, trim_identifier_token};
 pub mod intent;
 mod operations;
+mod source_window;
 
 pub use coverage::asks_for_coverage;
 pub use creation::is_new_feature_without_owner;
@@ -154,9 +157,13 @@ pub fn extract_identifiers(task: &str) -> Vec<String> {
         }
         rest = &after[close + 1..];
     }
+    let schema_task = task.to_ascii_lowercase().contains(".sql");
     for candidate in
         task.split(|c: char| c.is_whitespace() || matches!(c, ',' | ';' | '(' | ')' | '"'))
     {
+        if schema_task && identifier_tokens::schema_dialect(candidate) {
+            continue;
+        }
         push_identifier(&mut found, candidate, false);
         if found.len() == MAX_IDENTIFIERS {
             break;
@@ -176,36 +183,6 @@ fn push_identifier(found: &mut Vec<String>, candidate: &str, explicit: bool) {
     if !found.iter().any(|seen| seen == candidate) {
         found.push(candidate.to_owned());
     }
-}
-
-fn trim_identifier_token(value: &str) -> &str {
-    let trimmed = value.trim_matches(|c: char| {
-        !c.is_alphanumeric() && !matches!(c, '_' | '/' | '{' | '}' | ':' | '.' | '-')
-    });
-    if crate::fold::SOURCE_SUFFIXES.iter().any(|suffix| {
-        trimmed.len() >= suffix.len()
-            && trimmed[trimmed.len() - suffix.len()..].eq_ignore_ascii_case(suffix)
-    }) {
-        return trimmed;
-    }
-    trimmed.trim_end_matches('.')
-}
-
-fn is_explicit_identifier(value: &str) -> bool {
-    let prose_acronym = !value.contains(['_', '/'])
-        && value
-            .chars()
-            .any(|character| character.is_ascii_alphabetic())
-        && value
-            .chars()
-            .filter(char::is_ascii_alphabetic)
-            .all(|character| character.is_ascii_uppercase());
-    !prose_acronym
-        && (3..=96).contains(&value.len())
-        && value.chars().all(|character| {
-            character.is_ascii_alphanumeric()
-                || matches!(character, '_' | '.' | '/' | ':' | '{' | '}' | '-')
-        })
 }
 
 fn is_identifier(value: &str) -> bool {

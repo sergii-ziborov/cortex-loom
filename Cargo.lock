@@ -1859,9 +1859,7 @@ dependencies = [
 
 [[package]]
 name = "weavatrix-rust"
-version = "2.17.17"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2b3064f285b720f715139aa4aa40bc895abb6c4154197ef8d7d6c149e49c410e"
+version = "2.17.23"
 dependencies = [
  "blazingly-json",
  "proc-macro2",
@@ -1884,9 +1882,7 @@ dependencies = [
 
 [[package]]
 name = "weavatrix-rust-refactor"
-version = "0.1.13"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4b007143ecd02a847fadb2355967132ad630a095f3456ae3613a1e9b0ef55933"
+version = "0.1.14"
 dependencies = [
  "blazingly-json",
  "proc-macro2",

@@ -3,6 +3,28 @@ use super::{
 };
 
 #[test]
+fn negative_test_instructions_do_not_require_a_test_file() {
+    for instruction in [
+        "no tests",
+        "without tests",
+        "SKIP tests",
+        "omit tests",
+        "no regression tests",
+        "without unit tests",
+    ] {
+        assert!(!super::asks_for_test_source(&format!(
+            "Implement clip in src/rules.rs. Only function, {instruction}."
+        )));
+    }
+    assert!(super::asks_for_test_source(
+        "Implement clip, no tests here but add tests to tests/clip.rs."
+    ));
+    assert!(super::asks_for_test_source(
+        "Add a regression test for clip"
+    ));
+}
+
+#[test]
 fn enumerating_questions_are_broad_and_pointed_ones_are_not() {
     assert!(is_broad(
         "A regex matches a file on disk but returns nothing inside a .tar.gz. \

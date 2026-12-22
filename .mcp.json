@@ -5,7 +5,7 @@
       "command": "npx.cmd",
       "args": [
         "-y",
-        "weavatrix@1.17.19",
+        "weavatrix@1.17.20",
         "mcp",
         ".",
         "--profile=code"

@@ -59,7 +59,7 @@ mod contract_tests {
     #[test]
     fn native_plan_operations_are_declared_and_exclude_apply() {
         use weavatrix_rust_refactor::operations::Operation;
-        assert_eq!(weavatrix_rust_refactor::VERSION, "0.1.13");
+        assert_eq!(weavatrix_rust_refactor::VERSION, "0.1.14");
         assert_eq!(weavatrix_rust_refactor::CONTRACT_VERSION, 4);
         for name in crate::NATIVE_PLAN_OPERATIONS {
             assert!(

@@ -52,7 +52,8 @@ fn split_camel(value: &str, parts: &mut Vec<String>) {
 /// Known source suffixes the identifier detector already recognises.
 pub const SOURCE_SUFFIXES: &[&str] = &[
     ".rs", ".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".java", ".kt", ".cs", ".sql", ".proto",
-    ".toml", ".json", ".yaml", ".yml",
+    ".toml", ".json", ".yaml", ".yml", ".html", ".css", ".mjs", ".cjs", ".vue", ".svelte", ".c",
+    ".cpp", ".h", ".ps1", ".sh",
 ];
 
 /// Whether `value` is a source file name (`api.rs`) or a repo-relative path.

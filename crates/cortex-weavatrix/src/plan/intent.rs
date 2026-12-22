@@ -159,12 +159,17 @@ pub fn is_coding_change(task: &str) -> bool {
 /// editable context, even when "run tests" makes test selection incidental.
 #[must_use]
 pub fn asks_for_test_source(task: &str) -> bool {
-    if !is_coding_change(task) {
-        return false;
-    }
-    crate::fold::fold_text(task)
-        .split(|character: char| !character.is_alphanumeric())
-        .any(|word| matches!(word, "test" | "tests" | "regression"))
+    let mut excluded = false;
+    is_coding_change(task)
+        && crate::fold::fold_text(task)
+            .split(|ch: char| !ch.is_alphanumeric())
+            .filter(|word| !word.is_empty())
+            .any(|word| {
+                let requested = !excluded && matches!(word, "test" | "tests" | "regression");
+                excluded = matches!(word, "no" | "without" | "skip" | "exclude" | "omit")
+                    || (excluded && matches!(word, "regression" | "unit" | "integration"));
+                requested
+            })
 }
 
 fn direct_test_question(lower: &str) -> bool {

@@ -156,15 +156,15 @@ fn manifest_observes_versions_and_revisions_instead_of_accepting_labels() {
     );
     assert_eq!(
         manifest.engines["weavatrix-rust"].value.as_deref(),
-        Some("2.17.17")
+        Some("2.17.23")
     );
     assert_eq!(
         manifest.engines["weavatrix-rust-refactor"].value.as_deref(),
-        Some("0.1.13")
+        Some("0.1.14")
     );
     assert_eq!(
         manifest.engines["npm-weavatrix"].value.as_deref(),
-        Some("1.17.19")
+        Some("1.17.20")
     );
     assert_eq!(
         manifest.mcp.payload_representation,
@@ -231,7 +231,7 @@ fn context_report_serializes_manifest_and_false_confidence_rows() {
     assert_eq!(value["historical"], false);
     assert_eq!(
         value["manifest"]["engines"]["weavatrix-rust"]["value"],
-        "2.17.17"
+        "2.17.23"
     );
     assert_eq!(value["scoreboard"][0]["falseConfidence"], true);
     assert_eq!(value["scoreboard"][0]["failureClass"], "CORTEX_BUG");

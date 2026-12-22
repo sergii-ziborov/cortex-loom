@@ -7,7 +7,7 @@
 Cortex Loom prepares a compact evidence packet for the task your coding
 agent is working on. It asks
 [Weavatrix](https://github.com/sergii-ziborov/weavatrix) (`weavatrix-rust`
-2.17.17) for typed repository facts, keeps their provenance, and reports
+2.17.23) for typed repository facts, keeps their provenance, and reports
 which declared requirements are covered, missing, contradictory, or stale.
 
 It is local-first. No account, model download, or hosted Cortex service
@@ -49,7 +49,7 @@ filter shell output like RTK. Weavatrix supplies repository
 intelligence. Cortex owns task requirements, evidence selection, and
 delivery. Refactor support stays preview-only: on the full profile
 `weavatrix_refactor_plan` takes a native rename, signature, move, or extract
-plan from `weavatrix-rust-refactor` 0.1.13 and previews it with the same
+plan from `weavatrix-rust-refactor` 0.1.14 and previews it with the same
 validation as an upstream-authored plan. Cortex never applies or rolls back
 a plan. Weavatrix Quality is a
 sibling product: if it wrote `.weavatrix/coverage/lcov.info`, Cortex can
@@ -63,8 +63,11 @@ from a different file.
 
 ## Install
 
-Product binaries are **not on crates.io** (`publish = false`). From this
-repo:
+This workspace builds against the sibling checkouts `../weavatrix-rust`
+(2.17.23) and `../weavatrix-rust-refactor` (0.1.14, pinned to
+`weavatrix-rust = "=2.17.23"`). Neither release is on crates.io yet, so build
+from this repository with both checkouts in place; the manifest moves back to
+registry versions once they are published.
 
 ```powershell
 cargo install --path crates/cortex-mcp --locked

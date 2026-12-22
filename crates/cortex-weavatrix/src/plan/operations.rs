@@ -357,8 +357,11 @@ pub(super) fn task_specific_ops(
     policy: PlanPolicy,
 ) -> Vec<PlannedOperation> {
     let mut extras = Vec::new();
+    if let Some((path, start, after)) = super::source_window::requested(task) {
+        return vec![named_file_op(path, policy, start, after)];
+    }
     for path in crate::fold::named_source_files(identifiers) {
-        extras.push(named_file_op(&path, policy));
+        extras.push(named_file_op(&path, policy, 1, 800));
     }
     if let Some(revision) = named_git_revision(task) {
         for path in crate::fold::named_source_files(identifiers) {
@@ -433,7 +436,7 @@ fn git_blob_op(path: &str, revision: &str, policy: PlanPolicy) -> PlannedOperati
     }
 }
 
-fn named_file_op(path: &str, policy: PlanPolicy) -> PlannedOperation {
+fn named_file_op(path: &str, policy: PlanPolicy, start: u32, after: u32) -> PlannedOperation {
     let token_budget = policy.source_tokens.max(2_400);
     PlannedOperation {
         id: "WX-FILE",
@@ -441,9 +444,9 @@ fn named_file_op(path: &str, policy: PlanPolicy) -> PlannedOperation {
         kind: EvidenceKind::SourceReads,
         arguments: json!({
             "path": path,
-            "start_line": 1,
+            "start_line": start,
             "before": 0,
-            "after": 800,
+            "after": after,
             "token_budget": token_budget,
         }),
         expected_tokens: token_budget,

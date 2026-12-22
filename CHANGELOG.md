@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased
+
+### Weavatrix 2.17.23
+
+- `weavatrix-rust` 2.17.18 -> 2.17.23 and `weavatrix-rust-refactor` 0.1.13 ->
+  0.1.14 (pinned to `weavatrix-rust = "=2.17.23"`). Neither is on crates.io
+  yet, so both are path dependencies on the sibling checkouts
+  `../weavatrix-rust` and `../weavatrix-rust-refactor`. `weavatrix-edit`
+  0.1.7, `weavatrix-refactor-plan` 0.1.1, `weavatrix-graph` 0.6.3, and
+  `weavatrix-parse` 0.3.5 are unchanged and match what the engine resolves.
+  Cargo.lock records the path sources; run `cargo update -p weavatrix-rust
+  -p weavatrix-rust-refactor` after both are published and the path
+  dependencies are replaced by registry versions.
+- No adapter change was needed for the new engine behaviour. Cortex already
+  sends declared arguments only and adds the engine's budget reserve to every
+  `token_budget`; 2.17.23 enforces `change_impact` budgets, bounds
+  `trace_endpoint`, and adds the compact `select_tests` plan, and the
+  workspace tests pass unchanged against them.
+- The repository MCP pin in `.mcp.json` is `weavatrix@1.17.20`, the newest npm
+  release. The product build on engine 2.17.23 (1.17.21) is not published, so
+  the pin stays and the benchmark's npm arm reports 1.17.20.
+
+### Task planning
+
+- A task that names a bounded source range (`Inspect src/a.ts lines 10-20`)
+  plans a read of exactly that window instead of the first 800 lines of the
+  file.
+- Negative test instructions (`no tests`, `without unit tests`, `skip
+  tests`) no longer make the task ask for test source.
+- Source suffixes known to the identifier detector now include `.html`, `.css`,
+  `.mjs`, `.cjs`, `.vue`, `.svelte`, `.c`, `.cpp`, `.h`, `.ps1`, and `.sh`.
+- A SQL dialect name (`SQLite`, `PostgreSQL`, `MySQL`) in a task that names a
+  `.sql` file is prose, not a symbol, unless it is quoted.
+
 ## 0.1.2 - 2026-11-17
 
 ### Weavatrix
